@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welch and Winslow family tree</title>
+<meta name="description" content="An interactive family tree explorer for the Welch, Gauntlett, Winslow and Shovelton lines. Tap any ancestor to see dates, places, the source of each fact and how sure it is, then step up to parents or back down the line. Looks like an archival ledger with generation ladders. Also called a pedigree chart, ancestry chart or genealogy viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one narrow ledger column. A focus card in the middle, parents above, the line down to you below. */
+:root{
+  --paper:#eef1f0; --card:#fbfcfb; --ink:#16242b; --muted:#5a6b72; --rule:#cdd6d6;
+  --accent:#8a5a12; --accent-soft:#f1e3c6;
+  --ok:#2f6b4f; --ok-bg:#dcefe4; --warn:#9a4b12; --warn-bg:#f8e2cf; --told:#2b5d8a; --told-bg:#dbe8f4; --tree:#4c5b61; --tree-bg:#e3e9e9;
+  --display:"Newsreader",Georgia,"Times New Roman",serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --paper:#111a1e; --card:#19252a; --ink:#e6eeee; --muted:#9db0b6; --rule:#2e3e44;
+  --accent:#e0b566; --accent-soft:#3a3020;
+  --ok:#8fd1ad; --ok-bg:#1d3a2c; --warn:#f0a56c; --warn-bg:#40291a; --told:#93c0ea; --told-bg:#1c3145; --tree:#b4c3c8; --tree-bg:#26353a;}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --paper:#111a1e; --card:#19252a; --ink:#e6eeee; --muted:#9db0b6; --rule:#2e3e44;
+  --accent:#e0b566; --accent-soft:#3a3020;
+  --ok:#8fd1ad; --ok-bg:#1d3a2c; --warn:#f0a56c; --warn-bg:#40291a; --told:#93c0ea; --told-bg:#1c3145; --tree:#b4c3c8; --tree-bg:#26353a;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--body);-webkit-text-size-adjust:100%}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance;line-height:1.15}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.head h1{font-size:30px}
+.head p{margin:8px 0 0;color:var(--muted);max-width:60ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px;color:var(--muted)}
+.stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+<header class="head">
+  <h1>Welch and Winslow family tree</h1>
+  <p>Tap any ancestor to see what is known and where it came from, then step up to their parents or back down the line to Jim Welch.</p>
+  <div class="stats"><span><b id="st-people">0</b> people</span><span><b id="st-gens">0</b> generations</span><span><b id="st-rel">0</b> brothers and sisters of ancestors</span><span>Earliest: <b>Guilbert de Lannoy</b>, 1500s</span></div>
+</header>
+
+<style>
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:500;line-height:1.5}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.p-rec{color:var(--ok);background:var(--ok-bg)} .p-tree{color:var(--tree);background:var(--tree-bg)}
+.p-told{color:var(--told);background:var(--told-bg)} .p-open{color:var(--warn);background:var(--warn-bg)}
+.legend-note{font-size:13.5px;color:var(--muted);margin:8px 0 0}
+</style>
+<section aria-label="How sure each fact is">
+  <div class="legend">
+    <span class="pill p-rec">Record</span>
+    <span class="pill p-tree">Shared tree</span>
+    <span class="pill p-told">Family knowledge</span>
+    <span class="pill p-open">Needs proof</span>
+  </div>
+  <p class="legend-note">Most of this comes from shared online trees (FamilySearch, WikiTree). Those are other researchers' work and still need checking against original records.</p>
+</section>
+
+<style>
+.lines h2,.focus-sec h2,.stories h2,.index h2{font-size:20px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--rule);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer;text-align:left;line-height:1.25}
+.chip b{display:block;font-weight:600;font-size:14.5px}
+.chip span{font-size:12.5px;color:var(--muted)}
+.chip:hover{border-color:var(--accent)}
+</style>
+<section class="lines">
+  <h2>Jump to the end of a line</h2>
+  <div class="chips" id="line-chips">
+    <button class="chip" data-go="ken"><b>Winslow</b><span>Kenelm, Plymouth Colony, 1599</span></button>
+    <button class="chip" data-go="phil"><b>Delano</b><span>Philippe de Lannoy, 1603</span></button>
+    <button class="chip" data-go="evw1"><b>Welch</b><span>Born George Vincer, 1825</span></button>
+    <button class="chip" data-go="sept"><b>Gauntlett</b><span>Septimus, England, 1853</span></button>
+    <button class="chip" data-go="jsh"><b>Shovelton</b><span>Leigh, Lancashire, 1804</span></button>
+    <button class="chip" data-go="stb"><b>Borden</b><span>Freetown, 1705</span></button>
+    <button class="chip" data-go="pmor"><b>Moran</b><span>Patrick, 1798</span></button>
+    <button class="chip" data-go="you"><b>Back to the start</b><span>Jim Welch</span></button>
+  </div>
+</section>
+
+<style>
+.focus-sec{display:flex;flex-direction:column;gap:10px}
+.lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.parents{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.parents{grid-template-columns:1fr}}
+.pc{border:1px solid var(--rule);background:var(--card);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;min-width:0}
+.pc:hover{border-color:var(--accent)}
+.pc .role{font-size:12px;color:var(--muted)}
+.pc .nm{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.pc .yr{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pc.none{cursor:default;border-style:dashed;background:transparent;color:var(--muted);font-size:14px}
+.stem{width:2px;height:14px;background:var(--rule);margin:0 auto}
+.focus{border:1px solid var(--rule);border-left:5px solid var(--accent);background:var(--card);border-radius:12px;padding:16px}
+.focus .gen{font-size:13px;color:var(--accent);font-weight:600}
+.focus h3{font-size:26px;margin:4px 0 2px;overflow-wrap:anywhere}
+.focus .yr{color:var(--muted);font-variant-numeric:tabular-nums}
+.focus ul{margin:12px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.focus .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.focus .src{font-size:13px;color:var(--muted)}
+.flag{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--warn-bg);color:var(--warn);font-size:14px}
+.sp{margin-top:12px;font-size:14.5px}
+.sibs{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px}
+.sibs ul{list-style:none;padding:0;margin:8px 0 0;gap:10px}
+.sibs li b{font-weight:600}
+.sy{color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px}
+.sn{color:var(--muted);font-size:13.5px;margin:2px 0 0}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font-weight:500}
+.ladder{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ladder li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:stretch}
+.ladder .n{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:11px;text-align:right}
+.ladder button{border:0;border-left:2px solid var(--rule);background:none;text-align:left;padding:8px 0 8px 12px;cursor:pointer;min-width:0}
+.ladder button:hover{border-left-color:var(--accent)}
+.ladder .nm{font-weight:500;overflow-wrap:anywhere}
+.ladder .yr{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+</style>
+<section class="focus-sec" aria-live="polite">
+  <h2>Explore</h2>
+  <div class="lbl">Parents</div>
+  <div class="parents" id="parents"></div>
+  <div class="stem"></div>
+  <article class="focus" id="focus"></article>
+  <div class="lbl" id="ladder-lbl">Line down to Jim</div>
+  <ol class="ladder" id="ladder"></ol>
+</section>
+
+<style>
+.stories{display:flex;flex-direction:column;gap:10px}
+.story{border-top:1px solid var(--rule);padding-top:10px}
+.story h3{font-size:17px;margin-bottom:4px}
+.story p{margin:0;max-width:65ch}
+</style>
+<section class="stories">
+  <h2>Stories in the tree</h2>
+  <div class="story"><h3>Two families, joined twice</h3><p>Jim's father's uncle, John William Gauntlett (1903–1998), married Jim's mother's aunt, Evelyn Clarissa Winslow (1907–2002), in Fall River in January 1933. That made his parents cousins by marriage before they married each other.</p></div>
+  <div class="story"><h3>The Welch name began as Vincer</h3><p>Massachusetts' official list of name changes has George Vincer, of Boston, taking the name Edwin Vincer Welch. The transcription places it between acts of 1834 and 1846; 1846 fits his age. Why he chose Welch is still unknown. <button class="linkbtn" data-go="evw1">Open his card</button></p></div>
+  <div class="story"><h3>A Plymouth Colony line</h3><p>The Winslow surname runs unbroken from Jim's mother back to Kenelm Winslow, who was born in Droitwich in 1599 and whose brother Edward governed Plymouth Colony. <button class="linkbtn" data-go="ken">Open his card</button></p></div>
+  <div class="story"><h3>Where the Delano in Lida's name came from</h3><p>Lida Delano Lewin's great-grandmother was Abigail Reed Delano. Her line leads to Philippe de Lannoy, founder of the American Delano family that also produced Franklin Delano Roosevelt. <button class="linkbtn" data-go="phil">Open his card</button></p></div>
+  <div class="story"><h3>An admiral in the family</h3><p>Jim's father's brother, Edward Francis Welch Jr., was born in Barrington in 1924. WikiTree links his profile to Rear Admiral Edward F. Welch Jr., who became president of the Naval War College in 1979.</p></div>
+</section>
+
+<style>
+.index{display:flex;flex-direction:column;gap:10px}
+.grow{display:grid;grid-template-columns:34px 1fr;gap:10px;border-top:1px solid var(--rule);padding-top:8px}
+.grow .n{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;padding-top:4px}
+.names{display:flex;flex-wrap:wrap;gap:6px}
+.nb{border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer}
+.nb:hover{border-color:var(--accent)}
+.nb.q{border-color:var(--warn);color:var(--warn)}
+.foot{font-size:13px;color:var(--muted);border-top:1px solid var(--rule);padding-top:12px}
+</style>
+<section class="index">
+  <h2>Everyone, by generation</h2>
+  <div id="index"></div>
+</section>
+<p class="foot">Compiled 23 December 2026 from the FamilySearch shared tree, WikiTree, Ancestry index entries, Wikipedia and the 1885 Massachusetts list of name changes. Living people are hidden. Brothers, sisters, aunts and uncles appear on each person's card.</p>
+
+</div>
+<script>
+// id, name, years, father, mother, facts[], source, flag, note
+const S={fs:"FamilySearch shared tree",wt:"WikiTree (1920 and 1930 census cited)",ax:"Ancestry index entry",you:"Family knowledge",rec:"Massachusetts list of name changes (1885) and FamilySearch",wk:"Wikipedia"};
+const D=[
+["you","Jim Welch","","john","lois",[],"you","told"],
+["john","John Gauntlett Welch","1933–2009","efw","nellie",["Born in Barrington, Rhode Island"],"fs","tree"],
+["lois","Private (living)","","norman","mildred",[],"you","told"],
+["efw","Edward Francis Welch","1892–1973","evw2","cem",["Born 4 July 1892 in Madisonville, Cincinnati, Ohio","Married Nellie Gauntlett in 1921","Died 17 April 1973 in Providence, Rhode Island"],"fs","tree"],
+["nellie","Nellie Elizabeth Victoria Gauntlett","1898–1948","sept","ellen",["Born in Rhode Island (1898 or 1899, sources differ)","Died 14 September 1948","Brothers Walter Dennis (1897–1921) and John William (1903–1998)"],"fs","tree"],
+["evw2","Edwin Vincer Welch","1848–1918","evw1","vlb",["Born in New York","First married Ellen Sarah Bean in Manhattan, 28 December 1867","Married Catherine Moran in Rochester, New York, 16 September 1891"],"fs","tree"],
+["cem","Catherine Ellen Moran","1864–1907","jwm","bmor",["Born February 1864 in Pennsylvania","Died 8 May 1907","Children: Edward, Orsell, Marie and John"],"fs","tree"],
+["evw1","Edwin Vincer Kingebridge Welch","1825–1882",null,null,["Born George Vincer in 1825, in Canterbury, Kent, England","Massachusetts name-change list: George Vincer, of Boston, takes the name Edwin Vincer Welch (probably 16 April 1846)","In New York before 1845; married Virginia Bassford 30 September 1845","Passport application 29 September 1852","Died 2 December 1882 in New York City"],"rec","rec","His parents are not yet found. Canterbury parish registers around 1825 are the place to look for George Vincer's baptism."],
+["vlb","Virginia Lafayette Bassford","1827–1887","tbas","rmcd",["Born in New York","Married 30 September 1845 in New York"],"fs","tree"],
+["tbas","Thomas Bassford","1792–1852","wbas","thbas",["Married Rebekah McDonald 9 September 1812 in New York"],"fs","tree"],
+["rmcd","Rebekah McDonald","1796–1858","jmcd",null,[],"fs","tree"],
+["wbas","William Basford","1734–1800",null,null,[],"fs","open","The listed mother was born in 1767, 33 years after him. Check this pair."],
+["thbas","Thankful Basford","1767–1851",null,null,[],"fs","open","Her dates sit oddly against William's. Check this pair."],
+["jmcd","Joseph McDonald","",null,null,[],"fs","tree"],
+["jwm","John W. Moran","1832–1872","pmor","amor",[],"fs","tree"],
+["bmor","Bridget Morley","1838–1912","emor","hob",[],"fs","tree"],
+["pmor","Patrick Moran","1798–1885",null,null,[],"fs","tree"],
+["amor","Ann Moran","1811–1891",null,null,["Maiden name not recorded"],"fs","tree"],
+["emor","Edmond Morley","b. 1803",null,null,[],"fs","tree"],
+["hob","Honora O'Boyle","1810–1887",null,null,[],"fs","tree"],
+["sept","Septimus Gauntlett","1853–1933","quint","emw",["Born in England","Married Ellen in Boston, 21 April 1896","Children: Walter Dennis, Nellie and John William"],"fs","tree"],
+["ellen","Ellen Regan or Moran","1860–1936",null,null,["Born 14 November 1860 in Cork, Ireland","Married Septimus Gauntlett in Boston, 21 April 1896"],"wt","open","WikiTree gives her surname as Regan; FamilySearch gives Moran. The 1896 Boston marriage record should settle it."],
+["quint","Quintilian Gantlett","1808–1891","roger",null,["Married Elizabeth Mary Wyatt in Calne, Wiltshire, June 1841","About thirteen children, including a Septimus born September 1853 in Calne"],"fs","open","Not yet proven to be this Septimus's father. The name, birth year and country match, and the spelling fits the family's Gantlet variant."],
+["emw","Elizabeth Mary Wyatt","b. 1820","jwy","cwy",["Married in Calne, Wiltshire, June 1841"],"fs","open","Depends on the unproven link between Septimus Gantlett of Calne and Septimus Gauntlett of Rhode Island."],
+["roger","Roger Gantlett","",null,null,[],"fs","open","Depends on the unproven Calne link."],
+["jwy","John Wyatt","",null,null,[],"fs","open","Depends on the unproven Calne link."],
+["cwy","Catherine Wyatt","",null,null,["Maiden name not recorded"],"fs","open","Depends on the unproven Calne link."],
+["norman","Norman Frederick Winslow","1904–1970","charles","lida",["Born 16 October 1904 in Fall River","Retired to Orlando, Florida","Died 16 April 1970 in Orlando","Sister Evelyn Clarissa married John William Gauntlett"],"ax","tree"],
+["mildred","Mildred Shovelton","1910–2011","rsh2","htong",[],"fs","tree"],
+["rsh2","Richard Shovelton","1863–1960","rsh1","awat",["Married Hannah Tongue in Fall River, 28 November 1888"],"fs","tree"],
+["htong","Hannah Tongue","1866–1937","ftong","mish",[],"fs","tree"],
+["rsh1","Richard Shovelton","1830–1913","jsh","mcr",["Married Ann Watmough in Leigh, Lancashire, 1854"],"fs","tree"],
+["awat","Ann Watmough","1835–1872","twat","mbax",[],"fs","tree"],
+["ftong","Frederick Tongue","1833–1897","jtong","mtong",["Married Mary Isherwood in Ashton-under-Lyne, Lancashire, 5 December 1858"],"fs","tree"],
+["mish","Mary Isherwood","1840–1905","hish","mann",[],"fs","tree"],
+["jsh","James Shovelton","1804–1840",null,null,["Married Mary Crouchley in Leigh, Lancashire, 20 September 1829"],"fs","tree"],
+["mcr","Mary Crouchley","b. 1804",null,null,[],"fs","tree"],
+["twat","Thomas Watmough","b. 1803",null,null,["Married Margaret Baxter in Leigh, Lancashire, 11 July 1830"],"fs","tree"],
+["mbax","Margaret Baxter","b. 1806",null,null,[],"fs","tree"],
+["jtong","Joseph Tongue","b. 1801",null,null,[],"fs","tree"],
+["mtong","Mary Tongue","b. 1804",null,null,["Maiden name not recorded"],"fs","tree"],
+["hish","Henry Isherwood","1816–1849",null,null,[],"fs","tree"],
+["mann","Mary Ann Isherwood","1815–1864",null,null,["Maiden name not recorded"],"fs","tree"],
+["charles","Charles Fredrick Winslow","1881–1960","george","jennie",["Born 14 August 1881 in Fall River","Died 1 November 1960 in Fall River"],"fs","tree"],
+["lida","Lida Delano Lewin","1884–1964","ftl","aes",["Her middle name comes from her great-grandmother, Abigail Reed Delano"],"fs","tree"],
+["george","George Winslow","1845–1914","fred2","clar",["Married Jennie Felch in Fall River, 19 February 1881"],"fs","tree"],
+["jennie","Jennie Almy Felch","1856–1937","cmf","acw",[],"fs","tree"],
+["fred2","Frederick Winslow","1811–1894","fred1","mercy",["First married Lydia Pierce, 12 January 1834","Married Clarissa Borden, 10 July 1841"],"fs","tree"],
+["clar","Clarissa Borden","1813–1900","amos","mah",[],"fs","tree"],
+["fred1","Frederick Winslow","1775–1859","luther","lucy",["Married Mercy Valentine, 26 September 1803","His brother Capt. Luther Winslow (1774–1802) married Mercy's sister Phebe"],"fs","tree"],
+["mercy","Mercy Valentine","1782–1833","wval","sybil",["Her mother was also a Winslow"],"fs","tree"],
+["luther","Luther Winslow","1747–1831","wwin","emer",["Married Lucy White in Freetown, 23 August 1773"],"fs","tree"],
+["lucy","Lucy White","1750–1779","apw","presb",[],"fs","tree"],
+["apw","Apollos White","",null,null,[],"fs","tree"],
+["presb","Miss Presbury","",null,null,["First name not recorded"],"fs","tree"],
+["wwin","William Winslow","1718–1760","rwin","hlut",["Married Elizabeth Merrick in Freetown, 7 July 1743"],"fs","tree"],
+["emer","Elizabeth Merrick","b. 1718","imer","dbird",[],"fs","tree"],
+["imer","Isaac Merrick","1678–1748",null,null,["Married Dighton Bird in Eastham, 1703"],"fs","tree"],
+["dbird","Dighton Bird","1687–1726",null,null,[],"fs","tree"],
+["rwin","Richard Winslow","1680–1728","job","rcole",["Married Hannah Luther in Swansea, about 1710"],"fs","tree"],
+["hlut","Hannah Luther","1678–1749","hezl","sbut",[],"fs","tree"],
+["hezl","Hezekiah Luther","1639–1723",null,null,["Married in Swansea, Plymouth Colony, about 1668"],"fs","tree"],
+["sbut","Sarah Butterworth","1641–1722",null,null,[],"fs","tree"],
+["job","Job Winslow","1641–1720","ken","enew",["Married Ruth Cole before 1674, in Plymouth Colony"],"fs","tree"],
+["rcole","Ruth Cole","1651–1699",null,null,[],"fs","tree"],
+["ken","Kenelm Winslow","1599–1672","edw","mag",["Born 29 April 1599 in Droitwich, England","Married Ellen Newton in Plymouth Colony, June 1634","Brother of Edward Winslow, governor of Plymouth Colony"],"fs","tree"],
+["enew","Ellen Newton","1598–1681",null,null,[],"fs","tree"],
+["edw","Edward Winslow","1500s",null,null,["Of Droitwich, England","Father of Kenelm and of Governor Edward Winslow"],"wk","tree"],
+["mag","Magdalen Olyver","1500s",null,null,[],"wk","tree"],
+["wval","William Valentine","1741–1801","sval","adur",["Married Sybil Winslow in Freetown, 8 March 1767"],"fs","tree"],
+["sybil","Sybil Winslow","1748–1816","gw2","pht",["A second Winslow line into the tree"],"fs","tree"],
+["sval","Samuel Valentine","1702–1781","jval","mlyn",["Married Abigail Durfee in Tiverton, 25 June 1729"],"fs","tree"],
+["adur","Abigail Durfee","1710–1765","wdur",null,[],"fs","tree"],
+["jval","John Vallentine, Esq.","1670–1724",null,null,["Married Mary Lynde in Boston, 16 April 1702"],"fs","tree"],
+["mlyn","Mary Lynde","1680–1732",null,null,[],"fs","tree"],
+["wdur","William Durfee","1681–1754",null,null,["Of Tiverton, Rhode Island"],"fs","tree"],
+["gw2","George Winslow Jr.","1728–1808","gw1","etis",["Married Phebe Tisdale in Swansea, 30 January 1747"],"fs","tree"],
+["pht","Phebe Tisdale","b. 1723",null,null,[],"fs","tree"],
+["gw1","George Winslow","1690–1757",null,null,["Married Elizabeth Tisdale in Freetown, about 1710"],"fs","tree","Probably another son of Job Winslow, which would make Frederick and Mercy distant cousins. Not yet checked."],
+["etis","Elizabeth Tisdale","1693–1757",null,null,[],"fs","tree"],
+["amos","Amos Borden","1786–1862","isb","asnell",["First married Clarissa Blossom, 1809","Married Mary Ann Hathaway in Freetown, 21 May 1812"],"fs","tree"],
+["mah","Mary Ann Hathaway","1788–1869","silh","pval",[],"fs","tree"],
+["silh","Silas Hathaway","1754–1822",null,null,["Married in Freetown, 11 December 1779"],"fs","tree"],
+["pval","Mary \u201cPolly\u201d Valentine","1759–1837",null,null,[],"fs","tree"],
+["isb","Isaiah Borden","1760–1800","geob","rcorn",["Married Abigail Snell in Freetown, 25 December 1782"],"fs","tree"],
+["asnell","Abigail Snell","1764–1788",null,null,["Daughter of Amos Snell and Sarah Tobey"],"fs","tree"],
+["geob","George Borden","1735–1810","stb","pread",["Married Rebecca Cornell at Russells Mills, Dartmouth, 10 September 1757"],"fs","tree"],
+["rcorn","Rebecca Cornell","b. 1741",null,null,["Daughter of Peleg Cornell and Mary Russell"],"fs","tree"],
+["stb","Stephen Borden","1705–1738",null,null,["Married Penelope Read in Freetown, 3 February 1726"],"fs","tree"],
+["pread","Penelope Read","1703–1764",null,null,[],"fs","tree"],
+["cmf","Charles M. Felch","1835–1864","asa2","eeh",["Married Alma Washburn, 29 December 1855"],"fs","tree"],
+["acw","Alma Clark Washburn","1835–1888","dwash","ejp",[],"fs","tree"],
+["asa2","Asa Felch Jr.","1803–1878","asa1","lnew",["Married in Framingham, 3 November 1833"],"fs","tree"],
+["eeh","Elenor Ellen Haven","b. 1810",null,null,["Daughter of Timothy Haven and Nelley Tucker"],"fs","tree"],
+["asa1","Asa Felch","1769–1846",null,null,["Married Lavina Newton in Wayland, 23 July 1793"],"fs","tree"],
+["lnew","Lavina Newton","1768–1840",null,null,[],"fs","tree"],
+["dwash","David Washburn","1815–1887","jedw","mfrost",["Married Eliza Jane Parker in Natick, 16 December 1834"],"fs","tree"],
+["ejp","Eliza Jane Parker","1817–1884",null,null,["Daughter of Artemas Parker and Alma Clark"],"fs","tree"],
+["jedw","Jedediah Washburn","1790–1872",null,null,["Married in Natick, 16 April 1814"],"fs","tree"],
+["mfrost","Mehitable \u201cMitta\u201d Frost","1794–1872",null,null,[],"fs","tree"],
+["ftl","Frank Taber Lewin","1857–1930","whl","mes",["Married Anna Estella Sherman about 1875"],"fs","tree"],
+["aes","Anna Estella Sherman","1857–1903","hls","ajl",[],"fs","tree"],
+["whl","William H. Lewin","b. 1828",null,null,[],"fs","tree"],
+["mes","Mary Elizabeth Sherman","1836–1874","wss","staber",[],"fs","tree"],
+["wss","William Sprague Sherman","1816–1878",null,null,["Married Susan Taber, 27 September 1835"],"fs","tree"],
+["staber","Susan Taber","1817–1884",null,null,[],"fs","tree"],
+["hls","Humphrey L. Sherman","1832–1872","hsh","pbry",["Married Abigail Luce in Rochester, Massachusetts, 27 October 1853"],"fs","tree"],
+["ajl","Abigail J. Luce","1832–1908","gal","ard",[],"fs","tree"],
+["hsh","Humphrey Sherman","1794–1879",null,null,["Married in Rochester, Massachusetts, 4 June 1830"],"fs","tree"],
+["pbry","Prudence Bryant","b. 1793",null,null,[],"fs","tree"],
+["gal","George Anson Luce","1782–1855","rluce","eclark",["Married Abigail Delano in Rochester, Massachusetts, 1824"],"fs","tree"],
+["ard","Abigail Reed Delano","1803–1833","jab2","breed",["The source of the Delano name carried by Lida Lewin"],"fs","tree"],
+["rluce","Rowland Luce Jr.","1756–1835",null,null,["Son of Rowland Luce and Mary Butler of Martha's Vineyard"],"fs","tree"],
+["eclark","Elizabeth Clark","1763–1833",null,null,[],"fs","tree"],
+["jab2","Jabez Delano","1775–1819","harper","cclark",["Married Betsy Reed in Rochester, Massachusetts, 14 October 1799"],"fs","tree"],
+["breed","Betsy Reed","1778–1868",null,null,[],"fs","tree"],
+["harper","Harper Delano","1747–1824","jab1","dbar",["Married Catherine Clark in Rochester, Massachusetts, 3 October 1774"],"fs","tree"],
+["cclark","Catherine Clark","1749–1802",null,null,["Daughter of Isaac Clark and Content Weeks"],"fs","tree"],
+["jab1","Jabez Delano","1723–1768","jon2","hpeck",["Married Deborah Barlow in Falmouth, 26 March 1747"],"fs","tree"],
+["dbar","Deborah Barlow","1731–1759",null,null,["Daughter of Nathan Barlow and Hannah Bowerman"],"fs","tree"],
+["jon2","Jonathan Delano Jr.","1680–1752","jon1","mwar",["Married Amy Hatch in Falmouth, 20 June 1704"],"fs","tree"],
+["hpeck","Hannah Peckham","1691–1742",null,null,["Shown as marrying Jonathan Delano Jr. about 1717 in Duxbury"],"fs","open","The tree shows two wives for Jonathan Jr. with overlapping dates (Amy Hatch and Hannah Peckham). Which one was Jabez's mother needs checking."],
+["jon1","Lt. Jonathan Delano Sr.","1647–1720","phil","hdew",["Married Mercy Warren in Dartmouth, 28 February 1678"],"fs","tree"],
+["mwar","Mercy Warren","1657–1727","nwar","swalk",[],"fs","tree"],
+["phil","Philippe de Lannoy","1603–1681","jean","mmah",["Founder of the American Delano family","Arrived in Plymouth in 1621","Married Hester Dewsbury in Plymouth Colony, 19 December 1634","The same family later produced Franklin Delano Roosevelt"],"fs","tree"],
+["hdew","Hester Dewsbury","1613–1653",null,null,[],"fs","tree"],
+["jean","Jean de Lannoy","b. 1575","guil",null,["Born at Tourcoing, in French-speaking Flanders","Betrothed to Marie Mahieu in the Leiden Walloon Church, 13 January 1596"],"wk","tree"],
+["mmah","Marie Mahieu","1500s",null,null,["Of Lille"],"wk","tree"],
+["guil","Guilbert de Lannoy","1500s",null,null,["Of Tourcoing","Born Roman Catholic, apparently an early Protestant"],"wk","tree"],
+["nwar","Nathaniel Warren Sr.","1624–1667","rwar",null,["Married Sarah Walker in Plymouth Colony, 19 November 1645"],"fs","tree"],
+["swalk","Sarah Walker","1627–1700",null,null,[],"fs","tree"],
+["rwar","Richard Warren","d. 1628",null,null,["Mayflower passenger, 1620"],"fs","open","Nathaniel is believed to be the son of Mayflower passenger Richard Warren. That link has not been checked."]
+];
+const P={};D.forEach(r=>{P[r[0]]={id:r[0],n:r[1],y:r[2],f:r[3],m:r[4],facts:r[5],src:r[6],fl:r[7],note:r[8]||""}});
+const child={},sex={};
+Object.values(P).forEach(p=>{if(p.f&&P[p.f]){child[p.f]=p.id;sex[p.f]="m"}if(p.m&&P[p.m]){child[p.m]=p.id;sex[p.m]="f"}});
+function pathDown(id){const a=[];let c=child[id];while(c){a.push(c);c=child[c]}return a}
+function gen(id){return pathDown(id).length+1}
+function rel(id){const g=gen(id),s=sex[id];if(g===1)return "Start of this tree";const par=s==="f"?"mother":"father";if(g===2)return "Jim\u2019s "+par;if(g===3)return "Jim\u2019s grand"+par;if(g===4)return "Jim\u2019s great-grand"+par;return "Jim\u2019s "+(g-3)+"\u00d7 great-grand"+par}
+function spouse(id){const c=child[id];if(!c)return null;const k=P[c];const o=k.f===id?k.m:k.f;return o&&P[o]?o:null}
+const FL={rec:["p-rec","Record"],tree:["p-tree","Shared tree"],told:["p-told","Family knowledge"],open:["p-open","Needs proof"]};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function pcard(id,role){if(!id||!P[id])return '<div class="pc none">'+role+' not yet traced</div>';const p=P[id];return '<button class="pc" data-go="'+id+'"><div class="role">'+role+'</div><div class="nm">'+esc(p.n)+'</div><div class="yr">'+esc(p.y||"")+'</div></button>'}
+// Brothers and sisters of people in the direct line: [name, years, note]
+const SIB={
+john:[["Catherine M. Welch","1920–2003","married Stephen Albert Peck Jr. (1918–2003)"],["Nellie Welch","1922–1998","married Arnold Waite"],["Edward Francis Welch Jr.","1924–2008","Rear Admiral, U.S. Navy; president of the Naval War College from 1979. Married Rachael Linehan (died 5 September 1994) for 44 years. Buried at Arlington National Cemetery"]],
+lois:[["Frederick Taber Winslow","1940–1999","married Donna Jean Holl (1939–2010); died in Longwood, Florida"]],
+efw:[["Orsell James Welch","1893–1960","married Florence Marie Sprague in Hamilton County, Ohio, 1919"],["Marie Edwina Catherine Welch","1895–1986","married Thomas Joseph Burke in Cincinnati, 1916"],["John Moran Welch","b. 1897","married Helen Elizabeth Keyser in San Francisco, 1933"]],
+nellie:[["Walter Dennis Gauntlett","1897–1921",""],["John William Gauntlett","1903–1998","married Evelyn Clarissa Winslow in Fall River, January 1933; sons William Winslow Gauntlett (1935–2021) and Richard Wyatt Gauntlett (1940–1941)"]],
+norman:[["Evelyn Clarissa Winslow","1907–2002","married John William Gauntlett, brother of Nellie Gauntlett"],["Preston Taber Winslow","1912–1914",""]],
+mildred:[["Walter C. Shovelton","1889–1905",""],["Arthur Shovelton","1890–1968","married Beatrice Elizabeth Andrews, 1915"],["Albert Shovelton","1892–1973","married Agnes F. Millerick about 1911"],["Harold Shovelton","1893–1940","married Abigail Low Warburton, 1918"],["Mary Etta Shovelton","1895–1996","married Thomas Chadwick, 1923"],["Clifford Shovelton","1897–1992","married Laura Hall Whalon, 1922"],["Gladys May Shovelton","1899–1997","married Herbert Bradley, 1923"],["Wilfred Shovelton","1904–1962",""],["Emily Shovelton","b. 1905",""],["Milton Shovelton","1906–1987","married Louise M. Lecour"],["Raymond Shovelton","1908–1991","married Marjorie Ruth Chace"],["Willard Shovelton","1909–1909",""]],
+lida:[["Florence Gertrude Lewin","b. 1877",""],["William Edgar Lewin","1878–1941","married Delia C. Hardin in Lee County, Florida, 1915"],["Annie Leonard Lewin","1881–1957","married Alfred Jack Wood Pritchard, 1902"],["Frank Taber Lewin","1885–1949",""],["Abbie Luce Lewin","1886–1969","married Archibald William Bogle, 1904"],["Maude Evelyn Lewin","1888–1939","married Ernest Chandler Pettey, 1910"]],
+george:[["Mercy Valentine Winslow","1843–1923","married Charles Sylvester, 1878"],["Isaiah B. Winslow","1847–1903","married Bella Yule in Fall River, 1882"],["Mary H. Winslow","1849–1929",""]],
+jennie:[["Charles Sumner Felch","1858–1931","married Estella Daniels in Natick, 1884"]],
+fred1:[["Capt. Luther Winslow","1774–1802","married Phebe Valentine, sister of Mercy"],["Merrick Winslow","b. 1777",""]],
+mercy:[["Lucy Valentine","1767–1841","married Harvey Simmons"],["Edmond Valentine","1769–1800",""],["Phebe Valentine","1771–1856","married Capt. Luther Winslow"],["Lois Valentine","1773–1836","married Benjamin Brown"],["Peace Valentine","1775–1777",""],["Prudence Valentine","1777–1843","married William Read"],["Sybil Valentine","1782–1857","married Joseph Evans Read"],["Sally Valentine","1784–1842","married Edmond French"]],
+wwin:[["Richard Winslow","b. 1711","married Anna Anthony"],["Capt. Hezekiah Winslow","1713–1771","married Elizabeth Paine"],["Sarah Winslow","1716–1795","married Ichabod Eddy"],["Hannah Winslow","b. 1721",""],["Edward Winslow","b. 1723",""],["Phebe Winslow","b. 1726",""]],
+amos:[["Thomas Borden","1783–1864",""],["Isaac Borden","1785–1865","married Sarah Winslow, 1810"],["Hannah Borden","b. 1788",""]]
+};
+const REL={you:[["Aunts and uncles",["john","lois"]],["Great-aunts and great-uncles",["efw","nellie","norman","mildred"]]]};
+function sibList(id,withSide){return (SIB[id]||[]).map(s=>'<li><b>'+esc(s[0])+'</b>'+(s[1]?' <span class="sy">'+esc(s[1])+'</span>':'')+(s[2]?'<div class="sn">'+esc(s[2])+'</div>':'')+(withSide?'<div class="sn">Sibling of '+esc(P[id].n)+'</div>':'')+'</li>').join("")}
+let cur="you";
+function show(id,scroll){if(!P[id])return;cur=id;const p=P[id];
+  document.getElementById("parents").innerHTML=pcard(p.f,"Father")+pcard(p.m,"Mother");
+  const fl=FL[p.fl]||FL.tree;const sp=spouse(id);
+  let h='<div class="gen">Generation '+gen(id)+' \u00b7 '+rel(id)+'</div><h3>'+esc(p.n)+'</h3>';
+  if(p.y)h+='<div class="yr">'+esc(p.y)+'</div>';
+  if(p.facts.length)h+='<ul>'+p.facts.map(f=>'<li>'+esc(f)+'</li>').join("")+'</ul>';
+  if(sp)h+='<div class="sp">Partner in this line: <button class="linkbtn" data-go="'+sp+'">'+esc(P[sp].n)+'</button></div>';
+  if(SIB[id])h+='<div class="sibs"><div class="lbl">Brothers and sisters</div><ul>'+sibList(id,false)+'</ul></div>';
+  (REL[id]||[]).forEach(g=>{const li=g[1].map(x=>sibList(x,true)).join("");if(li)h+='<div class="sibs"><div class="lbl">'+g[0]+'</div><ul>'+li+'</ul></div>'});
+  if(p.note)h+='<div class="flag">'+esc(p.note)+'</div>';
+  h+='<div class="meta"><span class="pill '+fl[0]+'">'+fl[1]+'</span><span class="src">Source: '+esc(S[p.src]||"")+'</span></div>';
+  document.getElementById("focus").innerHTML=h;
+  const down=pathDown(id);const g0=gen(id);
+  document.getElementById("ladder-lbl").style.display=down.length?"":"none";
+  document.getElementById("ladder").innerHTML=down.map((d,i)=>'<li><span class="n">'+(g0-1-i)+'</span><button data-go="'+d+'"><div class="nm">'+esc(P[d].n)+'</div><div class="yr">'+esc(P[d].y||"")+'</div></button></li>').join("");
+  if(scroll){const el=document.getElementById("focus");try{el.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){el.scrollIntoView()}}
+  try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(()=>({cur}))}catch(e){}
+}
+function buildIndex(){const by={};Object.values(P).forEach(p=>{const g=gen(p.id);(by[g]=by[g]||[]).push(p)});
+  const gs=Object.keys(by).map(Number).sort((a,b)=>a-b);
+  document.getElementById("index").innerHTML=gs.map(g=>'<div class="grow"><span class="n">'+g+'</span><div class="names">'+by[g].map(p=>'<button class="nb'+(p.fl==="open"?" q":"")+'" data-go="'+p.id+'">'+esc(p.n)+'</button>').join("")+'</div></div>').join("");
+  document.getElementById("st-people").textContent=Object.keys(P).length;
+  document.getElementById("st-gens").textContent=gs[gs.length-1];
+  document.getElementById("st-rel").textContent=Object.values(SIB).reduce((a,l)=>a+l.length,0);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){show(b.getAttribute("data-go"),true)}});
+function start(d){buildIndex();show(d&&P[d.cur]?d.cur:"you",false)}
+if(window.claude&&window.claude.hot&&window.claude.hot.ready){window.claude.hot.ready(start)}else{start((window.claude&&window.claude.hot&&window.claude.hot.data)||{})}
+</script>
+</body>
+</html>
