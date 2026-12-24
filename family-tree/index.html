@@ -144,8 +144,35 @@ button{font:inherit;color:inherit}
   <div class="story"><h3>Two families, joined twice</h3><p>Jim's father's uncle, John William Gauntlett (1903–1998), married Jim's mother's aunt, Evelyn Clarissa Winslow (1907–2002), in Fall River in January 1933. That made his parents cousins by marriage before they married each other.</p></div>
   <div class="story"><h3>The Welch name began as Vincer</h3><p>Massachusetts' official list of name changes has George Vincer, of Boston, taking the name Edwin Vincer Welch. The transcription places it between acts of 1834 and 1846; 1846 fits his age. Why he chose Welch is still unknown. <button class="linkbtn" data-go="evw1">Open his card</button></p></div>
   <div class="story"><h3>A Plymouth Colony line</h3><p>The Winslow surname runs unbroken from Jim's mother back to Kenelm Winslow, who was born in Droitwich in 1599 and whose brother Edward governed Plymouth Colony. <button class="linkbtn" data-go="ken">Open his card</button></p></div>
-  <div class="story"><h3>Where the Delano in Lida's name came from</h3><p>Lida Delano Lewin's great-grandmother was Abigail Reed Delano. Her line leads to Philippe de Lannoy, founder of the American Delano family that also produced Franklin Delano Roosevelt. <button class="linkbtn" data-go="phil">Open his card</button></p></div>
+  <div class="story"><h3>Where the Delano in Lida's name came from</h3><p>Lida Delano Lewin's great-grandmother was Abigail Reed Delano. Her line leads to Philippe de Lannoy, founder of the American Delano family that also produced Franklin Delano Roosevelt. Through Mercy Warren it also reaches Mayflower passenger Richard Warren. <button class="linkbtn" data-go="phil">Open his card</button></p></div>
   <div class="story"><h3>An admiral in the family</h3><p>Jim's father's brother, Edward Francis Welch Jr., was born in Barrington in 1924. WikiTree links his profile to Rear Admiral Edward F. Welch Jr., who became president of the Naval War College in 1979.</p></div>
+</section>
+
+<style>
+.fdr h2{font-size:20px;margin-bottom:6px}
+.fdr .lead{margin:0 0 12px;max-width:65ch}
+.fdr .verdict{font-family:var(--display);font-size:19px;font-weight:600;color:var(--accent);margin:0 0 12px}
+.shared{border:1px solid var(--rule);border-left:5px solid var(--accent);background:var(--card);border-radius:10px;padding:10px 12px;text-align:center}
+.shared .lbl{margin-bottom:2px}
+.shared b{font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-top:4px}
+.cols .ch{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:10px 0 4px;border-bottom:1px solid var(--rule)}
+.cell{border-left:2px solid var(--rule);padding:7px 0 7px 10px;min-width:0;font-size:14.5px;line-height:1.3}
+.cell.end{border-left-color:var(--accent)}
+.cell button{background:none;border:0;padding:0;text-align:left;cursor:pointer;font-weight:500;overflow-wrap:anywhere}
+.cell button:hover{color:var(--accent)}
+.cell b{font-weight:500;overflow-wrap:anywhere}
+.cell .yr{display:block;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cell.blank{border-left-color:transparent}
+.fdr .src{font-size:13px;color:var(--muted);margin:10px 0 0}
+</style>
+<section class="fdr">
+  <h2>Connection to Franklin D. Roosevelt</h2>
+  <p class="verdict">Jim Welch is FDR's fifth cousin, five times removed.</p>
+  <p class="lead">Both lines start with the same couple in Plymouth Colony. Jim's line descends from their eldest son, Jonathan; FDR's descends from their youngest, Thomas.</p>
+  <div class="shared"><div class="lbl">Shared ancestors</div><b>Lt. Jonathan Delano Sr.</b> (1647–1720) and <b>Mercy Warren</b> (1657–1727)<br>married 28 February 1678 in Dartmouth</div>
+  <div class="cols" id="fdr"><div class="ch">Jim's line</div><div class="ch">FDR's line</div></div>
+  <p class="src">FDR's line is from the Franklin D. Roosevelt Presidential Library's genealogy. Jim's line is from the FamilySearch shared tree and still needs checking against records.</p>
 </section>
 
 <style>
@@ -300,7 +327,7 @@ const D=[
 ["guil","Guilbert de Lannoy","1500s",null,null,["Of Tourcoing","Born Roman Catholic, apparently an early Protestant"],"wk","tree"],
 ["nwar","Nathaniel Warren Sr.","1624–1667","rwar",null,["Married Sarah Walker in Plymouth Colony, 19 November 1645"],"fs","tree"],
 ["swalk","Sarah Walker","1627–1700",null,null,[],"fs","tree"],
-["rwar","Richard Warren","d. 1628",null,null,["Mayflower passenger, 1620"],"fs","open","Nathaniel is believed to be the son of Mayflower passenger Richard Warren. That link has not been checked."]
+["rwar","Richard Warren","d. 1628",null,null,["Mayflower passenger, 1620","Grandfather of Mercy Warren, who married Jonathan Delano"],"wk","tree"]
 ];
 const P={};D.forEach(r=>{P[r[0]]={id:r[0],n:r[1],y:r[2],f:r[3],m:r[4],facts:r[5],src:r[6],fl:r[7],note:r[8]||""}});
 const child={},sex={};
@@ -357,7 +384,14 @@ function buildIndex(){const by={};Object.values(P).forEach(p=>{const g=gen(p.id)
   document.getElementById("st-rel").textContent=Object.values(SIB).reduce((a,l)=>a+l.length,0);
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){show(b.getAttribute("data-go"),true)}});
-function start(d){buildIndex();show(d&&P[d.cur]?d.cur:"you",false)}
+const FDR=[["Thomas Delano Sr.","b. 1704","married Jean Peckham, 1727"],["Ephraim Delano","1733–1815","married Elizabeth Cushman, 1760"],["Capt. Warren Delano Sr.","1779–1866","married Deborah Church, 1808"],["Warren Delano Jr.","1809–1898","married Catherine Robbins Lyman, 1843"],["Sara Ann Delano","1854–1941","married James Roosevelt"],["Franklin Delano Roosevelt","1882–1945","32nd President of the United States"]];
+const MINE=["jon2","jab1","harper","jab2","ard","ajl","aes","lida","norman","lois","you"];
+function buildFdr(){const el=document.getElementById("fdr");let h=el.innerHTML;
+  MINE.forEach((id,i)=>{const p=P[id],f=FDR[i];
+    h+='<div class="cell'+(i===MINE.length-1?" end":"")+'"><button data-go="'+id+'">'+esc(p.n)+'</button><span class="yr">'+esc(p.y||"")+'</span></div>';
+    h+=f?'<div class="cell'+(i===FDR.length-1?" end":"")+'"><b>'+esc(f[0])+'</b><span class="yr">'+esc(f[1])+' \u00b7 '+esc(f[2])+'</span></div>':'<div class="cell blank"></div>'});
+  el.innerHTML=h}
+function start(d){buildIndex();buildFdr();show(d&&P[d.cur]?d.cur:"you",false)}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready){window.claude.hot.ready(start)}else{start((window.claude&&window.claude.hot&&window.claude.hot.data)||{})}
 </script>
 </body>
