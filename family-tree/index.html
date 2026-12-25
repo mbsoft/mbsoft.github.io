@@ -82,7 +82,7 @@ button{font:inherit;color:inherit}
     <button class="chip" data-go="evw1"><b>Welch</b><span>Born George Vincer, 1825</span></button>
     <button class="chip" data-go="sept"><b>Gauntlett</b><span>Septimus, England, 1853</span></button>
     <button class="chip" data-go="jsh"><b>Shovelton</b><span>Leigh, Lancashire, 1804</span></button>
-    <button class="chip" data-go="stb"><b>Borden</b><span>Freetown, 1705</span></button>
+    <button class="chip" data-go="richb"><b>Borden</b><span>Portsmouth, Rhode Island, 1638</span></button>
     <button class="chip" data-go="pmor"><b>Moran</b><span>Patrick, 1798</span></button>
     <button class="chip" data-go="you"><b>Back to the start</b><span>Jim Welch</span></button>
   </div>
@@ -175,6 +175,15 @@ button{font:inherit;color:inherit}
   <p class="src">FDR's line is from the Franklin D. Roosevelt Presidential Library's genealogy. Jim's line is from the FamilySearch shared tree and still needs checking against records.</p>
 </section>
 
+<section class="fdr">
+  <h2>Connection to Lizzie Borden</h2>
+  <p class="verdict">Jim Welch is Lizzie Borden's sixth cousin, four times removed.</p>
+  <p class="lead">Lizzie Borden of Fall River was tried and acquitted in 1893 of killing her father and stepmother. Both lines start with John Borden of Quaker Hill. Jim's line descends from his son Joseph; Lizzie's descends from his son Richard. George Winslow, who lived in Fall River at the same time as Lizzie, was her sixth cousin.</p>
+  <div class="shared"><div class="lbl">Shared ancestors</div><b>John Borden</b> (1640–1716) and <b>Mary Earle</b><br>married 25 December 1670 in Portsmouth, Rhode Island</div>
+  <div class="cols" id="liz"><div class="ch">Jim's line</div><div class="ch">Lizzie's line</div></div>
+  <p class="src">Lizzie's line is from published compilations of her ancestry. Jim's line is from the FamilySearch shared tree back to Stephen Borden, then published Borden genealogies. It still needs checking against records.</p>
+</section>
+
 <style>
 .index{display:flex;flex-direction:column;gap:10px}
 .grow{display:grid;grid-template-columns:34px 1fr;gap:10px;border-top:1px solid var(--rule);padding-top:8px}
@@ -194,7 +203,7 @@ button{font:inherit;color:inherit}
 </div>
 <script>
 // id, name, years, father, mother, facts[], source, flag, note
-const S={fs:"FamilySearch shared tree",wt:"WikiTree (1920 and 1930 census cited)",ax:"Ancestry index entry",you:"Family knowledge",rec:"Massachusetts list of name changes (1885) and FamilySearch",wk:"Wikipedia"};
+const S={fs:"FamilySearch shared tree",wt:"WikiTree (1920 and 1930 census cited)",ax:"Ancestry index entry",you:"Family knowledge",rec:"Massachusetts list of name changes (1885) and FamilySearch",wk:"Wikipedia",pj:"Published Borden genealogies (Pane-Joyce Genealogy, WikiTree)"};
 const D=[
 ["you","Jim Welch","","john","lois",[],"you","told"],
 ["john","John Gauntlett Welch","1933–2009","efw","nellie",["Born in Barrington, Rhode Island"],"fs","tree"],
@@ -284,7 +293,13 @@ const D=[
 ["asnell","Abigail Snell","1764–1788",null,null,["Daughter of Amos Snell and Sarah Tobey"],"fs","tree"],
 ["geob","George Borden","1735–1810","stb","pread",["Married Rebecca Cornell at Russells Mills, Dartmouth, 10 September 1757"],"fs","tree"],
 ["rcorn","Rebecca Cornell","b. 1741",null,null,["Daughter of Peleg Cornell and Mary Russell"],"fs","tree"],
-["stb","Stephen Borden","1705–1738",null,null,["Married Penelope Read in Freetown, 3 February 1726"],"fs","tree"],
+["stb","Stephen Borden","1705–1738","jbor","sbrow",["Born 10 August 1705","Married Penelope Read in Freetown, 3 February 1726","Owned the north side of the Fall River stream, with a grist mill and a saw mill","Died 1738 in Freetown"],"fs","tree"],
+["jbor","Joseph Borden","1680–1715","johnb","mearle",["Born 3 December 1680 in Portsmouth, Rhode Island","Married Sarah Brownell, 24 February 1703","Died 1715 in Freetown"],"pj","tree"],
+["sbrow","Sarah Brownell","b. 1681",null,null,["Born 14 June 1681 in Portsmouth, Rhode Island","Daughter of George Brownell and Susannah Pearce","Married second John Read, 1719"],"pj","tree"],
+["johnb","John Borden","1640–1716","richb","joanf",["Born 5 September 1640 in Portsmouth, Rhode Island","Known as John Borden of Quaker Hill","Married Mary Earle, 25 December 1670","Also an ancestor of Lizzie Borden"],"pj","tree"],
+["mearle","Mary Earle","",null,null,[],"pj","tree"],
+["richb","Richard Borden","d. 1671",null,null,["Settled in Portsmouth, Rhode Island, in 1638"],"pj","tree"],
+["joanf","Joan Fowle","",null,null,[],"pj","tree"],
 ["pread","Penelope Read","1703–1764",null,null,[],"fs","tree"],
 ["cmf","Charles M. Felch","1835–1864","asa2","eeh",["Married Alma Washburn, 29 December 1855"],"fs","tree"],
 ["acw","Alma Clark Washburn","1835–1888","dwash","ejp",[],"fs","tree"],
@@ -386,12 +401,14 @@ function buildIndex(){const by={};Object.values(P).forEach(p=>{const g=gen(p.id)
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){show(b.getAttribute("data-go"),true)}});
 const FDR=[["Thomas Delano Sr.","b. 1704","married Jean Peckham, 1727"],["Ephraim Delano","1733–1815","married Elizabeth Cushman, 1760"],["Capt. Warren Delano Sr.","1779–1866","married Deborah Church, 1808"],["Warren Delano Jr.","1809–1898","married Catherine Robbins Lyman, 1843"],["Sara Ann Delano","1854–1941","married James Roosevelt"],["Franklin Delano Roosevelt","1882–1945","32nd President of the United States"]];
 const MINE=["jon2","jab1","harper","jab2","ard","ajl","aes","lida","norman","lois","you"];
-function buildFdr(){const el=document.getElementById("fdr");let h=el.innerHTML;
+function buildConn(elId,MINE,FDR){const el=document.getElementById(elId);let h=el.innerHTML;
   MINE.forEach((id,i)=>{const p=P[id],f=FDR[i];
     h+='<div class="cell'+(i===MINE.length-1?" end":"")+'"><button data-go="'+id+'">'+esc(p.n)+'</button><span class="yr">'+esc(p.y||"")+'</span></div>';
     h+=f?'<div class="cell'+(i===FDR.length-1?" end":"")+'"><b>'+esc(f[0])+'</b><span class="yr">'+esc(f[1])+' \u00b7 '+esc(f[2])+'</span></div>':'<div class="cell blank"></div>'});
   el.innerHTML=h}
-function start(d){buildIndex();buildFdr();show(d&&P[d.cur]?d.cur:"you",false)}
+const LIZ=[["Richard Borden","1671–1732","married Innocent Cornell"],["Thomas Borden","1697–1740","married Mary Gifford, 1721"],["Richard Borden","1722–1795","married Hope Cooke, 1747"],["Richard Borden","d. after 1816","married Martha Bowen"],["Abraham Bowen Borden","1798–1882","married Phebe Davenport"],["Andrew Jackson Borden","1822–1892","married Sarah Anthony Morse"],["Lizzie Andrew Borden","1860–1927","born and died in Fall River"]];
+const MINE2=["jbor","stb","geob","isb","amos","clar","george","charles","norman","lois","you"];
+function start(d){buildIndex();buildConn("fdr",MINE,FDR);buildConn("liz",MINE2,LIZ);show(d&&P[d.cur]?d.cur:"you",false)}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready){window.claude.hot.ready(start)}else{start((window.claude&&window.claude.hot&&window.claude.hot.data)||{})}
 </script>
 </body>
